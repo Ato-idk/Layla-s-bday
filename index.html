@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Layla — another year</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #faf7f9;
+            color: #1e1e1e;
+            height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Abstract background elements - soft pink, barely there */
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(70px);
+            z-index: 0;
+            opacity: 0.2;
+        }
+
+        .orb-1 {
+            width: 450px;
+            height: 450px;
+            background: #ffd9e2;
+            top: -200px;
+            right: -150px;
+        }
+
+        .orb-2 {
+            width: 380px;
+            height: 380px;
+            background: #fec5d0;
+            bottom: -200px;
+            left: -120px;
+        }
+
+        .orb-3 {
+            width: 220px;
+            height: 220px;
+            background: #fbb1c0;
+            top: 30%;
+            left: 10%;
+        }
+
+        /* Extra fine texture */
+        .texture {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(rgba(190, 140, 150, 0.05) 1px, transparent 1px),
+                linear-gradient(45deg, rgba(255,240,245,0.3) 0%, transparent 50%);
+            background-size: 25px 25px, 100% 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            max-width: 680px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cards {
+            flex: 1;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border-radius: 28px;
+            box-shadow: 0 15px 40px -12px rgba(140, 100, 110, 0.2);
+            padding: 2.5rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.35s ease;
+            border: 1px solid rgba(255, 220, 230, 0.5);
+            overflow-y: auto;
+        }
+
+        .card.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Typography */
+        h1 {
+            font-size: 2rem;
+            font-weight: 450;
+            letter-spacing: -0.02em;
+            color: #b34a5f;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #f0d8e0;
+            padding-bottom: 1rem;
+        }
+
+        p {
+            font-size: 1.1rem;
+            line-height: 1.75;
+            color: #2a2a2a;
+            margin-bottom: 1.8rem;
+            font-weight: 350;
+        }
+
+        .accent {
+            color: #b34a5f;
+            font-weight: 430;
+        }
+
+        /* Navigation */
+        .nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            padding: 0.7rem 1.2rem;
+            border-radius: 50px;
+            box-shadow: 0 4px 15px -5px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(255, 200, 215, 0.4);
+        }
+
+        .nav button {
+            background: none;
+            border: none;
+            padding: 0.6rem 1.6rem;
+            font-size: 1rem;
+            color: #b34a5f;
+            font-weight: 440;
+            cursor: pointer;
+            transition: all 0.15s;
+            border-radius: 40px;
+            letter-spacing: 0.2px;
+        }
+
+        .nav button:hover:not(:disabled) {
+            background: #fef0f5;
+        }
+
+        .nav button:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
+
+        .page-hint {
+            color: #8f7a82;
+            font-size: 1rem;
+            font-weight: 400;
+            background: rgba(255,255,255,0.5);
+            padding: 0.3rem 1.2rem;
+            border-radius: 30px;
+            border: 1px solid rgba(200,160,170,0.2);
+        }
+
+        /* Signature */
+        .signature-block {
+            margin-top: 2rem;
+            text-align: right;
+            border-top: 1px solid #f0d8e0;
+            padding-top: 1.5rem;
+        }
+
+        .signature {
+            font-size: 1.5rem;
+            font-weight: 350;
+            color: #b34a5f;
+            letter-spacing: 1px;
+        }
+
+        .signature-dash {
+            display: inline-block;
+            width: 30px;
+            height: 1px;
+            background: #dbb6c2;
+            margin: 0 0.8rem;
+            vertical-align: middle;
+        }
+
+        /* Custom scrollbar */
+        .card::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .card::-webkit-scrollbar-track {
+            background: #f7f0f3;
+        }
+
+        .card::-webkit-scrollbar-thumb {
+            background: #d9b5c0;
+            border-radius: 20px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Abstract background orbs -->
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+    <div class="bg-orb orb-3"></div>
+    <div class="texture"></div>
+
+    <div class="container">
+        <div class="cards">
+            <!-- Card 1 -->
+            <div class="card active" id="card1">
+                <h1>Layla — another year</h1>
+                <p>It's your birthday. So I'm writing this. Not because I have to, but because some things are better said when you actually sit down and think about them.</p>
+                <p>Here's the thing I've noticed about you — <span class="accent">you actually show up for people</span>. Not when it's convenient. Not when someone's watching. You just... do. And that's not as common as you'd think.</p>
+                <p>Most people move through life focused on themselves. You don't. It's not loud. It's not performative. It's just there. And it says more about you than any grand gesture would.</p>
+                <p>Anyway. Today's yours. Hope it feels like it.</p>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="card" id="card2">
+                <h1>What I've noticed</h1>
+                <p><span class="accent">You're the kind of person people feel comfortable around.</span> That's not something you can fake. Either you are or you aren't. And you are.</p>
+                <p>I've seen how you treat people — the small things, the things that don't get noticed. The way you listen. The way you don't make everything about yourself. That's where actual character shows.</p>
+                <p>Also: you're genuinely funny. Like, actually. Not trying-hard funny. Just... you. That's rarer than people realize.</p>
+                <p>Just thought you should know.</p>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="card" id="card3">
+                <h1>The next one</h1>
+                <p>I hope this next year brings you <span class="accent">things that actually feel like yours</span> — moments, people, places that fit. Not what you're supposed to want. What you actually want.</p>
+                <p>I hope you keep being exactly who you are. The people who get it, get it. The rest don't matter. They never did.</p>
+                <p>I hope you're surrounded by people who see you the way you see others. Because you give that. And you deserve that back. Not someday. Now.</p>
+                <p>And I hope we cross paths more. Some people you just recognize. You're one of them.</p>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="card" id="card4">
+                <h1>One last thing</h1>
+                <p>Sometimes you don't need years to know someone is real. <span class="accent">You just know.</span> And you, Layla, are real.</p>
+                <p>The way you move through things. The way you treat people. The way you make others feel like they can be themselves around you — that's not nothing. That's who you are. Not what you do. Who you are.</p>
+                <p>So on your birthday, I wanted you to know: <span class="accent">you're seen. You're appreciated. You matter.</span> Not because it's your birthday. Just because.</p>
+                
+                <div class="signature-block">
+                    <div class="signature">
+                        <span class="signature-dash"></span> Ato <span class="signature-dash"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation with creative page hints -->
+        <div class="nav">
+            <button onclick="prevCard()" id="prevBtn">← before</button>
+            <span class="page-hint" id="pageHint">1 · after that comes 2</span>
+            <button onclick="nextCard()" id="nextBtn">after →</button>
+        </div>
+    </div>
+
+    <script>
+        let current = 1;
+        const total = 4;
+        let transitioning = false;
+
+        const hints = [
+            '1 · after that comes 2',
+            '2 · then 3',
+            '3 · one more after this',
+            '4 · this is the last one'
+        ];
+
+        function nextCard() {
+            if (current >= total || transitioning) return;
+            
+            transitioning = true;
+            
+            const currentCard = document.getElementById(`card${current}`);
+            const nextCard = document.getElementById(`card${current + 1}`);
+            
+            currentCard.style.opacity = '0';
+            
+            setTimeout(() => {
+                currentCard.classList.remove('active');
+                nextCard.classList.add('active');
+                nextCard.style.opacity = '1';
+                
+                current++;
+                updateUI();
+                
+                setTimeout(() => {
+                    transitioning = false;
+                }, 50);
+            }, 280);
+        }
+
+        function prevCard() {
+            if (current <= 1 || transitioning) return;
+            
+            transitioning = true;
+            
+            const currentCard = document.getElementById(`card${current}`);
+            const prevCard = document.getElementById(`card${current - 1}`);
+            
+            currentCard.style.opacity = '0';
+            
+            setTimeout(() => {
+                currentCard.classList.remove('active');
+                prevCard.classList.add('active');
+                prevCard.style.opacity = '1';
+                
+                current--;
+                updateUI();
+                
+                setTimeout(() => {
+                    transitioning = false;
+                }, 50);
+            }, 280);
+        }
+
+        function updateUI() {
+            document.getElementById('pageHint').textContent = hints[current - 1];
+            document.getElementById('prevBtn').disabled = current === 1;
+            document.getElementById('nextBtn').disabled = current === total;
+        }
+
+        // Initialize
+        document.querySelectorAll('.card').forEach(card => {
+            card.style.opacity = card.classList.contains('active') ? '1' : '0';
+            card.style.transition = 'opacity 0.28s ease';
+        });
+
+        updateUI();
+    </script>
+</body>
+</html>
